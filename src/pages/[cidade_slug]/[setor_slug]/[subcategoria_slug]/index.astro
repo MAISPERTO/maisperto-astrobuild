@@ -1,0 +1,54 @@
+---
+// src/pages/[cidade_slug]/[setor_slug]/[subcategoria_slug]/index.astro
+
+import { directus } from '../../../../lib/directus'; // Ajuste o caminho se necessário
+import { readItems } from '@directus/sdk';
+import BaseLayout from '../../../../layouts/BaseLayout.astro'; // Ajuste o caminho se necessário
+
+// --- 1. GERAÇÃO DE ROTAS ESTÁTICAS (getStaticPaths) ---
+export async function getStaticPaths() {
+    
+    // SIMULAÇÃO PARA TESTAR A GERAÇÃO DE ROTA (Nível 3):
+    // Isso gera os caminhos de 3 níveis, excluindo bairros/regiões
+    const mockPaths = [
+        { cidade: 'sao-paulo', setor: 'setor-imoveis', subcategoria: 'imobiliarias' },
+        { cidade: 'florianopolis', setor: 'setor-saude', subcategoria: 'dentistas' },
+    ];
+
+    // Mapeia os dados de SIMULAÇÃO para o formato de params do Astro
+    return mockPaths.map(item => ({
+        params: {
+            // A ordem DEVE corresponder à ordem da pasta no Astro:
+            cidade_slug: item.cidade,
+            setor_slug: item.setor,
+            subcategoria_slug: item.subcategoria,
+        },
+        // Passaremos os slugs na prop para usarmos abaixo.
+        props: { slugs: item }
+    }));
+}
+
+// --- 2. BUSCA DE DADOS NA PÁGINA ESPECÍFICA (Fetch Detail Data) ---
+
+// Os slugs são recebidos via params do Astro
+const { cidade_slug, setor_slug, subcategoria_slug } = Astro.params;
+
+// SIMULAÇÃO DE DADOS DE SEO:
+const pageTitle = `Top ${subcategoria_slug} em ${cidade_slug} - Catálogo MAISPERTO`;
+const pageDescription = `Encontre a lista completa das melhores empresas de ${subcategoria_slug} no setor ${setor_slug} na cidade de ${cidade_slug}.`;
+---
+
+<BaseLayout title={pageTitle} description={pageDescription}>
+    <main style="padding: 20px; border: 2px solid orange;">
+        <h1>Encontre {subcategoria_slug} em {cidade_slug}</h1>
+        <p>Esta é a página agregadora de **CIDADE (Nível 3)**. URL Gerada: <code>{Astro.url.pathname}</code></p>
+        
+        <p><strong>Hierarquia:</strong> {cidade_slug} / {setor_slug} / {subcategoria_slug}</p>
+
+        <hr>
+
+        <h2>Status de Implementação</h2>
+        <p style="color: green;">✅ Rota Dinâmica Funcionando (Mocked Data)</p>
+        <p style="color: orange;">⚠️ Próximo Passo: Conectar à busca de Cards (Anunciantes e Ofertas)</p>
+    </main>
+</BaseLayout>

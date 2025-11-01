@@ -1,16 +1,48 @@
 ---
+// src/pages/index.astro
 
+import { directus } from '../lib/directus';
+import { readItems } from '@directus/sdk'; 
+
+let cidades = [];
+try {
+  const response = await directus.request(
+    readItems('mp_cidades', { 
+        // ATENÇÃO: Os nomes dos campos foram corrigidos
+        fields: ['nome_cidade', 'slug_cidade'], // USE O NOME EXATO DO SEU CAMPO SLUG AQUI!
+        limit: 5 
+    })
+  );
+  cidades = response;
+} catch (error) {
+  console.error("Erro ao buscar cidades do Directus:", error);
+}
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste de Conexão Directus - MAISPERTO</title>
+</head>
+<body>
+    <h1>🎉 Conexão Directus Testada! 🎉</h1>
+
+    {cidades.length > 0 ? (
+        <>
+            <p>✅ Sucesso! As seguintes cidades foram carregadas:</p>
+            <ul>
+                {/* CORREÇÃO APLICADA AQUI: usando nome_cidade e slug_cidade */}
+                {cidades.map((cidade) => (
+                    <li key={cidade.slug_cidade}>
+                        {cidade.nome_cidade} (Slug: {cidade.slug_cidade})
+                    </li>
+                ))}
+            </ul>
+        </>
+    ) : (
+        <p>A busca retornou 0 cidades. Verifique o status dos itens no Directus.</p>
+    )}
+</body>
 </html>

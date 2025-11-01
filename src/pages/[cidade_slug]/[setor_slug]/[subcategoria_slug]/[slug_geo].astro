@@ -1,0 +1,61 @@
+---
+// src/pages/[cidade_slug]/[setor_slug]/[subcategoria_slug]/[slug_geo].astro
+
+import BaseLayout from '../../../../layouts/BaseLayout.astro'; 
+
+// --- 1. GERAÇÃO DE ROTAS ESTÁTICAS (getStaticPaths) ---
+export async function getStaticPaths() {
+    
+    // SIMULAÇÃO DE TODOS OS SLUGS GEOGRÁFICOS DE CAUDA LONGA:
+    const mockPathsGeo = [
+        // 1. Exemplo de Bairro (mais comum)
+        { cidade: 'sao-paulo', setor: 'setor-imoveis', subcategoria: 'imobiliarias', geo_slug: 'moema', tipo: 'bairro' },
+        // 2. Exemplo de Região (sua observação)
+        { cidade: 'sao-paulo', setor: 'setor-imoveis', subcategoria: 'imobiliarias', geo_slug: 'zona-norte', tipo: 'regiao' },
+        // 3. Exemplo de Área Comercial (sua observação)
+        { cidade: 'sao-paulo', setor: 'setor-imoveis', subcategoria: 'imobiliarias', geo_slug: 'regiao-da-paulista', tipo: 'area-comercial' },
+        // 4. Exemplo de outra cidade
+        { cidade: 'florianopolis', setor: 'setor-saude', subcategoria: 'dentistas', geo_slug: 'centro', tipo: 'bairro' },
+    ];
+
+    // Mapeia os dados de SIMULAÇÃO para o formato de params do Astro
+    return mockPathsGeo.map(item => ({
+        params: {
+            cidade_slug: item.cidade,
+            setor_slug: item.setor,
+            subcategoria_slug: item.subcategoria,
+            slug_geo: item.geo_slug, // Nível 4 genérico
+        },
+        // Passamos o tipo para diferenciar o conteúdo na renderização
+        props: { slugs: item, tipo_geo: item.tipo } 
+    }));
+}
+
+// --- 2. BUSCA DE DADOS NA PÁGINA ESPECÍFICA ---
+
+// O Nível 4 é genérico: slug_geo
+const { cidade_slug, setor_slug, subcategoria_slug, slug_geo } = Astro.params;
+
+// O tipo de localização é recebido via props
+const { tipo_geo } = Astro.props; 
+
+// SIMULAÇÃO DE DADOS DE SEO:
+const pageTitle = `Melhores ${subcategoria_slug} na ${tipo_geo} ${slug_geo} | MAISPERTO`;
+const pageDescription = `Lista de empresas e serviços de ${subcategoria_slug} na ${tipo_geo} ${slug_geo} de ${cidade_slug}.`;
+---
+
+<BaseLayout title={pageTitle} description={pageDescription}>
+    <main style="padding: 20px; border: 2px solid green;">
+        <h1>⭐ Ranqueamento: {subcategoria_slug} na {tipo_geo} ({slug_geo}) ⭐</h1>
+        <p>Esta é a página agregadora de **Nível 4 (Genérica)**. URL Gerada: <code>{Astro.url.pathname}</code></p>
+        
+        <p><strong>Hierarquia Completa:</strong> {cidade_slug} / {setor_slug} / {subcategoria_slug} / **{slug_geo}**</p>
+        <p><strong>Tipo de Segmentação:</strong> <strong>{tipo_geo.toUpperCase()}</strong></p>
+
+        <hr>
+
+        <h2>Status de Implementação</h2>
+        <p style="color: green;">✅ Rota Genérica de Cauda Longa Funcionando (Mocked Data)</p>
+        <p style="color: orange;">⚠️ Próximo Passo: Implementar a busca de Slots e Cards.</p>
+    </main>
+</BaseLayout>
